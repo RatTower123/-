@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя школа — Документооборот и журнал 7-Б класса</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:#f3f5f8;color:#1e293b;min-height:100vh}
+.hidden{display:none!important}
+.btn{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{opacity:.9}
+.btn-primary{background:#1d4ed8;color:#fff}
+.btn-max{background:#0f172a;color:#fff}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:#334155}
+.btn-danger{background:#fee2e2;color:#b91c1c}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#eff6ff 0%,#e2e8f0 100%)}
+.login-card{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:32px;box-shadow:0 12px 30px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+.brand-row{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand-logo{width:42px;height:42px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.brand-title{font-size:18px;font-weight:700;color:#0f172a}
+.brand-sub{font-size:12px;color:#64748b}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;outline:none;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#1d4ed8}
+.login-err{color:#dc2626;font-size:13px;margin-bottom:10px;min-height:18px}
+.divider{text-align:center;font-size:12px;color:#94a3b8;margin:14px 0;position:relative}
+.divider:before,.divider:after{content:"";position:absolute;top:50%;width:38%;height:1px;background:#e2e8f0}
+.divider:before{left:0}.divider:after{right:0}
+
+/* APP LAYOUT */
+.topbar{height:58px;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:30}
+.tb-left{display:flex;align-items:center;gap:14px}
+.tb-logo{font-weight:800;font-size:17px;letter-spacing:.2px}
+.tb-badge{background:rgba(255,255,255,.16);padding:4px 10px;border-radius:20px;font-size:12px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.school-sel{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600}
+.school-sel option{color:#0f172a}
+.sync-pill{font-size:11px;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.16);display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.dot.err{background:#f87171}
+
+.main-wrap{display:flex;min-height:calc(100vh - 58px)}
+.sidebar{width:240px;background:#0f172a;color:#cbd5e1;padding:16px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+.nav-sec{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#64748b;padding:10px 10px 4px;font-weight:700}
+.nav-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:9px;color:#e2e8f0}
+.nav-item:hover{background:#1e293b}
+.nav-item.active{background:#1d4ed8;color:#fff;font-weight:600}
+.content{flex:1;padding:22px;overflow-x:auto}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+.card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.card-title{font-size:16px;font-weight:700;color:#0f172a}
+
+/* DOCS TABLE & PRINT */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #e2e8f0;padding:9px 10px;text-align:left}
+th{background:#f8fafc;font-weight:700;color:#334155}
+.st-pill{padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;display:inline-block}
+.st-new{background:#e0f2fe;color:#0369a1}
+.st-work{background:#fef3c7;color:#b45309}
+.st-done{background:#dcfce7;color:#15803d}
+
+/* OFFICIAL PRINT SHEET (LIKE PREVIOUS VERSION + EXACT USER STAMP) */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:740px;max-height:92vh;overflow-y:auto;padding:22px}
+.doc-sheet{background:#fff;padding:28px 34px;border:1px solid #cbd5e1;color:#000;font-family:"Times New Roman",Times,serif;line-height:1.45}
+.doc-sheet *{font-family:"Times New Roman",Times,serif;color:#000}
+.doc-header{text-align:center;font-weight:700;font-size:15px;letter-spacing:.3px;padding-bottom:10px;border-bottom:2px solid #000;margin-bottom:18px}
+.doc-header div:first-child{font-size:14px;margin-bottom:3px}
+.doc-meta-row{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px}
+.doc-subj{font-weight:700;font-size:15px;margin-bottom:12px}
+.doc-body{font-size:15px;text-align:justify;margin-bottom:16px;white-space:pre-line}
+.doc-field{font-size:14px;margin-bottom:8px}
+.doc-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:24px;flex-wrap:wrap}
+
+/* EXACT USER EP STAMP FROM IMAGE */
+.ep-stamp{
+  border:2px solid #111;
+  border-radius:14px;
+  padding:10px 14px;
+  max-width:390px;
+  width:100%;
+  background:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;
+  color:#111!important;
+  line-height:1.32;
+}
+.ep-stamp *{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;color:#111!important}
+.ep-stamp-title{text-align:center;font-weight:700;font-size:13px;letter-spacing:.3px;margin-bottom:6px;text-transform:uppercase}
+.ep-stamp-line{font-size:11px;margin-bottom:2px;word-break:break-all}
+.doc-status-box{text-align:right;font-size:13px;line-height:1.4}
+
+/* JOURNAL */
+.j-wrap{overflow-x:auto}
+.j-table th,.j-table td{text-align:center;min-width:44px;padding:7px 6px}
+.j-table th.col-fio,.j-table td.col-fio{text-align:left;min-width:235px;position:sticky;left:0;background:#fff;z-index:2}
+.j-table th.col-fio{background:#f8fafc;z-index:3}
+.mark-cell{cursor:pointer;font-weight:700;font-size:13px}
+.mark-cell:hover{background:#f1f5f9}
+.pop-box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;width:270px;box-shadow:0 12px 28px rgba(15,23,42,.18)}
+.pop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pop-btn{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 0;font-size:15px;font-weight:700;color:#0f172a;cursor:pointer}
+.pop-btn:hover{background:#f1f5f9;border-color:#94a3b8}
+
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:fixed;left:0;top:0;width:100%;border:none;padding:15mm}
+}
+@media(max-width:768px){
+  .main-wrap{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:8px}
+  .nav-sec{display:none}
+  .nav-item{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-row">
+      <div class="brand-logo">МШ</div>
+      <div>
+        <div class="brand-title">Моя школа • 7-Б класс</div>
+        <div class="brand-sub">Документооборот и электронный журнал</div>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Логин</label>
+      <input id="inpLogin" type="text" placeholder="Введите логин" autocomplete="username">
+    </div>
+    <div class="fg">
+      <label>Пароль</label>
+      <input id="inpPass" type="password" placeholder="Введите пароль" autocomplete="current-password">
+    </div>
+    <div id="loginErr" class="login-err"></div>
+    <button type="button" id="btnLogin" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px">Войти в систему</button>
+    <div class="divider">или</div>
+    <button type="button" id="btnMaxLogin" class="btn btn-max" style="width:100%;justify-content:center;padding:11px">Войти через мессенджер МАКС</button>
+  </div>
+</div>
+
+<!-- APP VIEW -->
+<div id="appView" class="hidden">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo">моя школа</div>
+      <span class="tb-badge" id="userRoleBadge">Кабинет</span>
+    </div>
+    <div class="tb-right">
+      <select id="schoolSelect" class="school-sel">
+        <option value="sosh2">МАОУ «СОШ №2»</option>
+        <option value="sosh3">МАОУ «СОШ №3»</option>
+      </select>
+      <div class="sync-pill"><span id="syncDot" class="dot"></span><span id="syncText">Онлайн</span></div>
+      <span id="userNameTop" style="font-size:13px;font-weight:600"></span>
+      <button type="button" id="btnLogout" class="btn btn-outline btn-sm">Выйти</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="sidebar" id="sidebarMenu"></div>
+    <div class="content" id="mainContent"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg hidden">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+const SUPA_URL = "https://wwmstnltjonpxgvceyke.supabase.co";
+const SUPA_KEY = "sb_publishable_q35ASy2lBm-Ptwe-0uqEJg_el_roxa6";
+const STORE_ID = "edo_7b_v2";
+
+const DEFAULT_STUDENTS = [
+  {id:1,fio:"Бастраков Никита Максимович",m:["+","+","",""],r:100},
+  {id:2,fio:"Булашевская Анастасия Алексеевна",m:["Н","+","",""],r:100},
+  {id:3,fio:"Глиюн Полина Павловна",m:["+","Н","",""],r:100},
+  {id:4,fio:"Емельянова Полина Дмитриевна",m:["+","+","",""],r:100},
+  {id:5,fio:"Заморникова Мария Владимировна",m:["+","+","",""],r:100},
+  {id:6,fio:"Зыков Ратибор Вячеславович",m:["+","+","",""],r:100},
+  {id:7,fio:"Иванов Александр Андреевич",m:["+","+","",""],r:100},
+  {id:8,fio:"Карауш Степан Игоревич",m:["Н","Н","",""],r:100},
+  {id:9,fio:"Киприн Алексей Викторович",m:["+","Н","",""],r:100},
+  {id:10,fio:"Корнильев Дмитрий Александрович",m:["+","+","",""],r:100},
+  {id:11,fio:"Лягоцкая Таисия Петровна",m:["Н","Н","",""],r:100},
+  {id:12,fio:"Мальцева Марина Алексеевна",m:["+","О","",""],r:100},
+  {id:13,fio:"Мармышев Дмитрий Александрович",m:["+","О","",""],r:100},
+  {id:14,fio:"Марченко Эвелина Андреевна",m:["+","+","",""],r:100},
+  {id:15,fio:"Мистюков Сергей Алексеевич",m:["Н","+","",""],r:100},
+  {id:16,fio:"Моторина Анастасия Олеговна",m:["+","+","",""],r:100},
+  {id:17,fio:"Новосёлова Кристина Дмитриевна",m:["+","+","",""],r:100},
+  {id:18,fio:"Пиданов Кирилл Денисович",m:["+","+","",""],r:100},
+  {id:19,fio:"Рыбалкина Яна Александровна",m:["+","+","",""],r:100},
+  {id:20,fio:"Рябов Иван Сергеевич",m:["+","+","",""],r:100},
+  {id:21,fio:"Сыпко Анастасия Ивановна",m:["+","+","",""],r:100},
+  {id:22,fio:"Худобородова Елизавета Александровна",m:["+","Н","",""],r:100},
+  {id:23,fio:"Шевчук Илья Антонович",m:["+","+","",""],r:100},
+  {id:24,fio:"Шлегель Екатерина Александровна",m:["Н","+","",""],r:100}
+];
+
+function makeInitialState(){
+  const users = [
+    {login:"zykov_admin",pass:"7B2026",name:"Зыков Ратибор Вячеславович",role:"admin",maxId:""},
+    {login:"motorina",pass:"12345",name:"Моторина Анастасия Олеговна",role:"staff",maxId:""},
+    {login:"ryabov",pass:"12345",name:"Рябов Иван Сергеевич",role:"staff",maxId:""}
+  ];
+  DEFAULT_STUDENTS.forEach((s,idx)=>{
+    const num = String(idx+1).padStart(2,"0");
+    users.push({login:"s"+num,pass:"7b"+num,name:s.fio,role:"student",studentId:s.id,maxId:""});
+  });
+  const docs = [
+    {
+      id:1,
+      num:"01-ОД",
+      date:"26.11.2026",
+      title:"О проведении ежедневного контроля посещаемости 7-Б класса",
+      body:"Назначить Рябова Ивана Сергеевича ответственным за фиксацию опозданий и отсутствующих на первом уроке в электронном журнале ФГИС «Моя школа».",
+      assignee:"Рябов Иван Сергеевич",
+      deadline:"2026-11-30",
+      author:"Зыков Ратибор Вячеславович",
+      signed:true,
+      status:"work",
+      statusLog:"Принято в работу: Рябов И.С. (26.11.2026 08:15)"
+    },
+    {
+      id:2,
+      num:"02-ОД",
+      date:"27.11.2026",
+      title:"О проверке наличия сменной обуви и внешнего вида учащихся",
+      body:"Назначить Моторину Анастасию Олеговну ответственной за проведение утренней проверки сменной обуви в 7-Б классе и внесение отметок в рейтинг класса.",
+      assignee:"Моторина Анастасия Олеговна",
+      deadline:"2026-12-02",
+      author:"Зыков Ратибор Вячеславович",
+      signed:true,
+      status:"new",
+      statusLog:"Ожидает принятия в работу"
+    }
+  ];
+  return {
+    users,
+    schools:{
+      sosh2:{
+        title:"МАОУ «СОШ №2»",
+        dates:["26.11","27.11","28.11","30.11"],
+        students:JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+        docs:JSON.parse(JSON.stringify(docs)),
+        logs:[]
+      },
+      sosh3:{
+        title:"МАОУ «СОШ №3»",
+        dates:["26.11","27.11","28.11","30.11"],
+        students:JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+        docs:[],
+        logs:[]
+      }
+    }
+  };
+}
+
+let state = makeInitialState();
+let currentUser = null;
+let currentSchool = "sosh2";
+let currentTab = "docs";
+let isSaving = false;
+
+function getSchool(){ return state.schools[currentSchool]; }
+
+async function loadCloud(){
+  try{
+    const res = await fetch(SUPA_URL + "/rest/v1/journal_store?id=eq." + STORE_ID + "&select=data", {
+      headers:{"apikey":SUPA_KEY,"Authorization":"Bearer " + SUPA_KEY},
+      cache:"no-store"
+    });
+    if(!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    if(rows && rows.length && rows[0].data){
+      if(!isSaving){
+        state = rows[0].data;
+        if(currentUser) renderApp();
+      }
+    } else {
+      await saveCloud();
+    }
+    setSync(true,"Онлайн");
+  }catch(e){
+    setSync(false,"Локально");
+  }
+}
+
+async function saveCloud(){
+  isSaving = true;
+  try{
+    const res = await fetch(SUPA_URL + "/rest/v1/journal_store", {
+      method:"POST",
+      headers:{
+        "apikey":SUPA_KEY,
+        "Authorization":"Bearer " + SUPA_KEY,
+        "Content-Type":"application/json",
+        "Prefer":"resolution=merge-duplicates"
+      },
+      body:JSON.stringify({id:STORE_ID,data:state})
+    });
+    if(!res.ok) throw new Error(res.status);
+    setSync(true,"Онлайн");
+  }catch(e){
+    setSync(false,"Локально");
+  }
+  isSaving = false;
+}
+
+function setSync(ok,txt){
+  const d = document.getElementById("syncDot");
+  const t = document.getElementById("syncText");
+  if(d) d.className = ok ? "dot" : "dot err";
+  if(t) t.textContent = txt;
+}
+
+function doLogin(){
+  const l = document.getElementById("inpLogin").value.trim();
+  const p = document.getElementById("inpPass").value.trim();
+  const err = document.getElementById("loginErr");
+  const u = state.users.find(x=>x.login===l && x.pass===p);
+  if(!u){
+    err.textContent = "Неверный логин или пароль";
+    return;
+  }
+  err.textContent = "";
+  currentUser = u;
+  currentTab = u.role === "student" ? "student_home" : "docs";
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  renderApp();
+}
+
+function openMaxModal(){
+  showModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong style="font-size:16px">Вход через мессенджер МАКС</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:#475569;margin-bottom:12px">Введите привязанный ID или номер МАКС для входа в кабинет:</p>
+    <div class="fg"><input id="maxIdInput" placeholder="Например: max_7b_01"></div>
+    <div id="maxErr" style="color:#dc2626;font-size:12px;margin-bottom:10px"></div>
+    <button type="button" class="btn btn-max" style="width:100%;justify-content:center" onclick="loginByMax()">Продолжить</button>
+  `);
+}
+
+function loginByMax(){
+  const val = document.getElementById("maxIdInput").value.trim();
+  if(!val){ document.getElementById("maxErr").textContent = "Укажите ID МАКС"; return; }
+  const u = state.users.find(x=>x.maxId && x.maxId===val);
+  if(!u){
+    document.getElementById("maxErr").textContent = "Этот ID МАКС ещё не привязан. Войдите по логину/паролю и привяжите его в настройках.";
+    return;
+  }
+  closeModal();
+  currentUser = u;
+  currentTab = u.role === "student" ? "student_home" : "docs";
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  renderApp();
+}
+
+function renderApp(){
+  const roles = {admin:"Староста (Админ)",staff:"Сотрудник",student:"Ученик 7-Б"};
+  document.getElementById("userRoleBadge").textContent = roles[currentUser.role] || "Кабинет";
+  document.getElementById("userNameTop").textContent = currentUser.name;
+  document.getElementById("schoolSelect").value = currentSchool;
+
+  const menu = document.getElementById("sidebarMenu");
+  let items = [];
+  if(currentUser.role === "student"){
+    items = [
+      {id:"student_home",label:"Мой дневник и рейтинг"},
+      {id:"docs",label:"Приказы класса"},
+      {id:"max_bind",label:"Привязка МАКС"}
+    ];
+  } else {
+    items = [
+      {id:"docs",label:"Документооборот и приказы"},
+      {id:"journal",label:"Журнал 7-Б класса"},
+      {id:"rating",label:"Рейтинг (от 100 б.)"},
+      {id:"students_acc",label:"Кабинеты учеников"},
+      {id:"max_bind",label:"Привязка МАКС и ЭП"}
+    ];
+    if(currentUser.role === "admin"){
+      items.push({id:"staff_acc",label:"Сотрудники и доступ"});
+    }
+  }
+  menu.innerHTML = `<div class="nav-sec">Навигация</div>` + items.map(it=>
+    `<div class="nav-item ${currentTab===it.id?'active':''}" onclick="switchTab('${it.id}')">${it.label}</div>`
+  ).join("");
+
+  const box = document.getElementById("mainContent");
+  if(currentTab==="docs") renderDocs(box);
+  else if(currentTab==="journal") renderJournal(box);
+  else if(currentTab==="rating") renderRating(box);
+  else if(currentTab==="students_acc") renderStudentAccounts(box);
+  else if(currentTab==="staff_acc") renderStaffAccounts(box);
+  else if(currentTab==="max_bind") renderMaxBind(box);
+  else if(currentTab==="student_home") renderStudentHome(box);
+}
+
+function switchTab(t){ currentTab = t; renderApp(); }
+
+/* DOCS */
+function renderDocs(box){
+  const sch = getSchool();
+  const canCreate = currentUser.role !== "student";
+  let rows = sch.docs.map(d=>{
+    const stMap = {new:["Новый","st-new"],work:["В работе","st-work"],done:["Исполнено","st-done"]};
+    const st = stMap[d.status] || stMap.new;
+    return `<tr>
+      <td><strong>№ ${d.num}</strong><br><span style="font-size:11px;color:#64748b">от ${d.date}</span></td>
+      <td><strong>«${d.title}»</strong><br><span style="font-size:12px;color:#475569">${d.assignee}</span></td>
+      <td>${d.deadline}</td>
+      <td>${d.signed ? '<span style="color:#15803d;font-weight:700">✓ Подписан ЭП</span>' : '<span style="color:#64748b">Не подписан</span>'}</td>
+      <td><span class="st-pill ${st[1]}">${st[0]}</span></td>
+      <td>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openDocPrint(${d.id})">Бланк / Печать</button>
+        ${currentUser.role==="admin" ? `<button type="button" class="btn btn-danger btn-sm" onclick="delDoc(${d.id})">✕</button>` : ""}
+      </td>
+    </tr>`;
+  }).join("");
+  if(!rows) rows = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px">Документов пока нет</td></tr>`;
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Система электронного документооборота — ${sch.title}</div>
+          <div style="font-size:12px;color:#64748b">Приказы, распоряжения и официальная печать с электронной подписью</div>
+        </div>
+        ${canCreate ? `<button type="button" class="btn btn-primary" onclick="openNewDocModal()">+ Создать приказ</button>` : ""}
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Номер / Дата</th><th>Наименование и исполнитель</th><th>Срок</th><th>ЭП</th><th>Статус</th><th>Действия</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openNewDocModal(){
+  const sch = getSchool();
+  const nextNum = String(sch.docs.length + 1).padStart(2,"0") + "-ОД";
+  const today = new Date().toLocaleDateString("ru-RU");
+  const staffOpts = state.users.filter(u=>u.role!=="student").map(u=>`<option value="${u.name}">${u.name}</option>`).join("");
+  showModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <strong style="font-size:16px">Новый приказ / распоряжение</strong>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><label>Номер документа</label><input id="dNum" value="${nextNum}"></div>
+      <div class="fg"><label>Дата издания</label><input id="dDate" value="${today}"></div>
+    </div>
+    <div class="fg"><label>Заголовок приказа (в кавычках на бланке)</label><input id="dTitle" placeholder="О проведении..."></div>
+    <div class="fg"><label>Текст распоряжения</label><textarea id="dBody" rows="4" placeholder="Назначить ответственным..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><label>Ответственный исполнитель</label>
+        <select id="dAssignee">${staffOpts}<option value="Весь актив 7-Б класса">Весь актив 7-Б класса</option></select>
+      </div>
+      <div class="fg"><label>Контрольный срок</label><input id="dDeadline" type="date" value="2026-12-05"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <input type="checkbox" id="dSign" checked style="width:16px;height:16px">
+      <label for="dSign" style="font-size:13px;font-weight:600">Сразу подписать электронной подписью (Зыков Р.В.)</label>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;justify-content:center" onclick="createDoc()">Опубликовать документ</button>
+  `);
+}
+
+function createDoc(){
+  const sch = getSchool();
+  const title = document.getElementById("dTitle").value.trim();
+  const body = document.getElementById("dBody").value.trim();
+  if(!title || !body) return;
+  sch.docs.unshift({
+    id:Date.now(),
+    num:document.getElementById("dNum").value.trim() || "01-ОД",
+    date:document.getElementById("dDate").value.trim() || "28.11.2026",
+    title,
+    body,
+    assignee:document.getElementById("dAssignee").value,
+    deadline:document.getElementById("dDeadline").value || "2026-12-05",
+    author:"Зыков Ратибор Вячеславович",
+    signed:document.getElementById("dSign").checked,
+    status:"new",
+    statusLog:"Ожидает принятия в работу"
+  });
+  closeModal();
+  renderApp();
+  saveCloud();
+}
+
+function delDoc(id){
+  const sch = getSchool();
+  sch.docs = sch.docs.filter(d=>d.id!==id);
+  renderApp();
+  saveCloud();
+}
+
+function openDocPrint(id){
+  const sch = getSchool();
+  const d = sch.docs.find(x=>x.id===id);
+  if(!d) return;
+  const stLabel = d.status==="done" ? "Исполнено" : (d.status==="work" ? "В работе" : "Новый");
+  const stampHtml = d.signed ? `
+    <div class="ep-stamp">
+      <div class="ep-stamp-title">ДОКУМЕНТ ПОДПИСАН<br>ЭЛЕКТРОННОЙ ПОДПИСЬЮ</div>
+      <div class="ep-stamp-line">Организация: Зыков Ратибор Вячеславович</div>
+      <div class="ep-stamp-line">Сертификат: 7F3A9D4E2B6F1C8D5A4E9F7D3B2E1C9F4A7D6F2</div>
+      <div class="ep-stamp-line">Издатель: Зыков Ратибор Вячеславович</div>
+      <div class="ep-stamp-line">Действителен с: 01.11.2026 Действителен по: 01.11.2027</div>
+    </div>
+  ` : `<div style="border:1px dashed #64748b;padding:12px;border-radius:8px;font-size:12px">Документ не подписан ЭП</div>`;
+
+  showModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Печать / PDF</button>
+        ${currentUser.role==="admin" && !d.signed ? `<button type="button" class="btn btn-outline btn-sm" onclick="signDoc(${d.id})">Подписать ЭП</button>` : ""}
+        ${currentUser.role!=="student" ? `
+          <button type="button" class="btn btn-outline btn-sm" onclick="setDocStatus(${d.id},'work')">В работу</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setDocStatus(${d.id},'done')">Исполнено</button>
+        ` : ""}
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕ Закрыть</button>
+    </div>
+
+    <div id="printArea" class="doc-sheet">
+      <div class="doc-header">
+        <div>${sch.title}</div>
+        <div>СИСТЕМА ЭЛЕКТРОННОГО ДОКУМЕНТООБОРОТА 7-Б КЛАССА</div>
+      </div>
+      <div class="doc-meta-row">
+        <div>Приказ № ${d.num}</div>
+        <div>от ${d.date} г.</div>
+      </div>
+      <div class="doc-subj">«${d.title}»</div>
+      <div class="doc-body">${d.body}</div>
+      <div class="doc-field"><strong>Ответственный исполнитель:</strong> ${d.assignee}</div>
+      <div class="doc-field"><strong>Контрольный срок:</strong> ${d.deadline}</div>
+      <div class="doc-field" style="margin-top:16px">Издал: ${d.author}</div>
+      <div class="doc-footer">
+        ${stampHtml}
+        <div class="doc-status-box">
+          <div>Статус: <strong>${stLabel}</strong></div>
+          <div>${d.statusLog}</div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function signDoc(id){
+  const d = getSchool().docs.find(x=>x.id===id);
+  if(d){ d.signed = true; openDocPrint(id); saveCloud(); }
+}
+
+function setDocStatus(id,st){
+  const d = getSchool().docs.find(x=>x.id===id);
+  if(!d) return;
+  d.status = st;
+  const now = new Date();
+  const ts = now.toLocaleDateString("ru-RU") + " " + now.toTimeString().slice(0,5);
+  const shortName = currentUser.name.split(" ")[0] + " " + currentUser.name.split(" ")[1][0] + ".";
+  d.statusLog = (st==="work" ? "Принято в работу: " : "Исполнено: ") + shortName + " (" + ts + ")";
+  openDocPrint(id);
+  renderApp();
+  saveCloud();
+}
+
+/* JOURNAL */
+function renderJournal(box){
+  const sch = getSchool();
+  const thDates = sch.dates.map((dt,di)=>`<th style="cursor:pointer" title="Нажмите, чтобы изменить дату" onclick="renameDate(${di})">${dt}</th>`).join("");
+  const rows = sch.students.map((s,si)=>{
+    const cells = sch.dates.map((_,di)=>{
+      const val = (s.m && s.m[di]) ? s.m[di] : "";
+      return `<td class="mark-cell" onclick="openMarkPicker(${si},${di})">${val}</td>`;
+    }).join("");
+    return `<tr>
+      <td>${s.id}</td>
+      <td class="col-fio">${s.fio}</td>
+      ${cells}
+      <td><strong>${s.r} б.</strong></td>
+    </tr>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Журнал посещаемости и успеваемости — 7-Б класс (${sch.title})</div>
+          <div style="font-size:12px;color:#64748b">Классный руководитель: Швецова М.Г. • Нажмите на ячейку для выбора отметки</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addDateCol()">+ Дата</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">Скачать Excel (.csv)</button>
+        </div>
+      </div>
+      <div class="j-wrap">
+        <table class="j-table">
+          <thead><tr><th>№</th><th class="col-fio">ФИО ученика</th>${thDates}<th>Рейтинг</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openMarkPicker(si,di){
+  const sch = getSchool();
+  const s = sch.students[si];
+  const dt = sch.dates[di];
+  const marks = ["5","4","3","2","+","Н","О","У","Б"];
+  const btns = marks.map(m=>`<button type="button" class="pop-btn" onclick="setMark(${si},${di},'${m}')">${m}</button>`).join("");
+  showModal(`
+    <div style="max-width:300px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="font-size:14px">${s.fio}</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:8px">Дата: ${dt}</div>
+      <div class="pop-grid">${btns}</div>
+      <button type="button" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:10px" onclick="setMark(${si},${di},'')">Очистить ячейку</button>
+    </div>
+  `);
+}
+
+function setMark(si,di,val){
+  const sch = getSchool();
+  if(!sch.students[si].m) sch.students[si].m = [];
+  sch.students[si].m[di] = val;
+  closeModal();
+  renderApp();
+  saveCloud();
+}
+
+function addDateCol(){
+  const sch = getSchool();
+  const d = prompt("Введите новую дату (например, 01.12):","01.12");
+  if(!d) return;
+  sch.dates.push(d.trim());
+  sch.students.forEach(s=>s.m.push(""));
+  renderApp();
+  saveCloud();
+}
+
+function renameDate(di){
+  const sch = getSchool();
+  const d = prompt("Новое название столбца:",sch.dates[di]);
+  if(!d) return;
+  sch.dates[di] = d.trim();
+  renderApp();
+  saveCloud();
+}
+
+function exportCsv(){
+  const sch = getSchool();
+  const nl = String.fromCharCode(10);
+  let csv = "\uFEFF№;ФИО;" + sch.dates.join(";") + ";Рейтинг" + nl;
+  sch.students.forEach(s=>{
+    const row = [s.id, s.fio, ...sch.dates.map((_,i)=>s.m[i]||""), s.r];
+    csv += row.join(";") + nl;
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download = "journal_7b_" + currentSchool + ".csv";
+  a.click();
+}
+
+/* RATING */
+function renderRating(box){
+  const sch = getSchool();
+  const sorted = [...sch.students].sort((a,b)=>b.r - a.r);
+  const rows = sorted.map((s,idx)=>`<tr>
+    <td><strong>${idx+1}</strong></td>
+    <td>${s.fio}</td>
+    <td><strong>${s.r} б.</strong></td>
+    <td style="display:flex;gap:5px;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline btn-sm" onclick="addPoints(${s.id},5,'Похвала')">+5</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addPoints(${s.id},3,'Дежурство')">+3</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addPoints(${s.id},-10,'Замечание')">-10</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="addPoints(${s.id},-20,'Нарушение')">-20</button>
+    </td>
+  </tr>`).join("");
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Рейтинг дисциплины и активности 7-Б класса (старт — 100 б.)</div>
+          <div style="font-size:12px;color:#64748b">${sch.title}</div>
+        </div>
+        ${currentUser.role==="admin" ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetRating()">Сбросить всем на 100 б.</button>` : ""}
+      </div>
+      <table>
+        <thead><tr><th>Место</th><th>ФИО ученика</th><th>Баллы</th><th>Начисление / Списание</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function addPoints(id,pts,reason){
+  const sch = getSchool();
+  const s = sch.students.find(x=>x.id===id);
+  if(!s) return;
+  s.r += pts;
+  sch.logs.unshift({
+    date:new Date().toLocaleDateString("ru-RU"),
+    fio:s.fio,
+    pts,
+    reason,
+    by:currentUser.name
+  });
+  renderApp();
+  saveCloud();
+}
+
+function resetRating(){
+  const sch = getSchool();
+  sch.students.forEach(s=>s.r = 100);
+  renderApp();
+  saveCloud();
+}
+
+/* ACCOUNTS */
+function renderStudentAccounts(box){
+  const studs = state.users.filter(u=>u.role==="student");
+  const rows = studs.map(u=>`<tr>
+    <td>${u.name}</td>
+    <td><code>${u.login}</code></td>
+    <td><code>${u.pass}</code></td>
+    <td>${u.maxId || "—"}</td>
+    <td><button type="button" class="btn btn-outline btn-sm" onclick="editPass('${u.login}')">Сменить пароль</button></td>
+  </tr>`).join("");
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Личные кабинеты учеников 7-Б класса</div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="copyAllStudentCreds()">Скопировать все логины и пароли</button>
+      </div>
+      <table>
+        <thead><tr><th>ФИО ученика</th><th>Логин</th><th>Пароль</th><th>ID МАКС</th><th>Действие</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function copyAllStudentCreds(){
+  const nl = String.fromCharCode(10);
+  const txt = state.users.filter(u=>u.role==="student").map(u=>`${u.name} — Логин: ${u.login} | Пароль: ${u.pass}`).join(nl);
+  navigator.clipboard.writeText(txt);
+  alert("Список логинов и паролей скопирован в буфер обмена");
+}
+
+function renderStaffAccounts(box){
+  const staff = state.users.filter(u=>u.role!=="student");
+  const rows = staff.map(u=>`<tr>
+    <td>${u.name}</td>
+    <td>${u.role==="admin"?"Администратор":"Сотрудник"}</td>
+    <td><code>${u.login}</code></td>
+    <td><code>${u.pass}</code></td>
+    <td>${u.login!=="zykov_admin" ? `<button type="button" class="btn btn-danger btn-sm" onclick="delUser('${u.login}')">Удалить</button>` : "Основной"}</td>
+  </tr>`).join("");
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-head"><div class="card-title">Управление сотрудниками и правами доступа</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px">
+        <input id="newStName" placeholder="ФИО сотрудника" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <input id="newStLogin" placeholder="Логин" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <input id="newStPass" placeholder="Пароль" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+        <select id="newStRole" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+          <option value="staff">Сотрудник</option>
+          <option value="admin">Администратор</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="addStaff()">+ Добавить</button>
+      </div>
+      <table>
+        <thead><tr><th>ФИО</th><th>Роль</th><th>Логин</th><th>Пароль</th><th>Действие</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function addStaff(){
+  const name = document.getElementById("newStName").value.trim();
+  const login = document.getElementById("newStLogin").value.trim();
+  const pass = document.getElementById("newStPass").value.trim();
+  const role = document.getElementById("newStRole").value;
+  if(!name || !login || !pass) return;
+  if(state.users.some(u=>u.login===login)){ alert("Такой логин уже существует"); return; }
+  state.users.push({login,pass,name,role,maxId:""});
+  renderApp();
+  saveCloud();
+}
+
+function delUser(login){
+  state.users = state.users.filter(u=>u.login!==login);
+  renderApp();
+  saveCloud();
+}
+
+function editPass(login){
+  const u = state.users.find(x=>x.login===login);
+  if(!u) return;
+  const np = prompt("Новый пароль для " + u.name + ":", u.pass);
+  if(!np) return;
+  u.pass = np.trim();
+  renderApp();
+  saveCloud();
+}
+
+/* MAX BIND & EP */
+function renderMaxBind(box){
+  const epCard = currentUser.role==="admin" ? `
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px">Мой сертификат электронной подписи</div>
+      <div class="ep-stamp">
+        <div class="ep-stamp-title">ДОКУМЕНТ ПОДПИСАН<br>ЭЛЕКТРОННОЙ ПОДПИСЬЮ</div>
+        <div class="ep-stamp-line">Организация: Зыков Ратибор Вячеславович</div>
+        <div class="ep-stamp-line">Сертификат: 7F3A9D4E2B6F1C8D5A4E9F7D3B2E1C9F4A7D6F2</div>
+        <div class="ep-stamp-line">Издатель: Зыков Ратибор Вячеславович</div>
+        <div class="ep-stamp-line">Действителен с: 01.11.2026 Действителен по: 01.11.2027</div>
+      </div>
+    </div>
+  ` : "";
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px">Привязка мессенджера МАКС для быстрого входа</div>
+      <p style="font-size:13px;color:#475569;margin-bottom:12px">Укажите ваш идентификатор или номер МАКС, чтобы входить через кнопку «Войти через мессенджер МАКС».</p>
+      <div style="display:flex;gap:8px;max-width:420px">
+        <input id="bindMaxInp" value="${currentUser.maxId||""}" placeholder="Введите ID МАКС" style="flex:1;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px">
+        <button type="button" class="btn btn-max" onclick="saveMyMax()">Сохранить</button>
+      </div>
+    </div>
+    ${epCard}
+  `;
+}
+
+function saveMyMax(){
+  const val = document.getElementById("bindMaxInp").value.trim();
+  const u = state.users.find(x=>x.login===currentUser.login);
+  if(u){ u.maxId = val; currentUser.maxId = val; }
+  saveCloud();
+  alert("Привязка МАКС сохранена");
+}
+
+/* STUDENT HOME */
+function renderStudentHome(box){
+  const sch = getSchool();
+  const s = sch.students.find(x=>x.id===currentUser.studentId) || sch.students[0];
+  const sorted = [...sch.students].sort((a,b)=>b.r - a.r);
+  const place = sorted.findIndex(x=>x.id===s.id) + 1;
+  const cols = sch.dates.map((dt,i)=>`<th>${dt}</th>`).join("");
+  const vals = sch.dates.map((_,i)=>`<td style="text-align:center;font-weight:700">${s.m[i]||"—"}</td>`).join("");
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px">Личный дневник — ${s.fio} (${sch.title})</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+        <div style="background:#eff6ff;padding:12px 18px;border-radius:10px">
+          <div style="font-size:12px;color:#475569">Текущий рейтинг</div>
+          <div style="font-size:22px;font-weight:800;color:#1d4ed8">${s.r} б.</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:12px 18px;border-radius:10px">
+          <div style="font-size:12px;color:#475569">Место в 7-Б классе</div>
+          <div style="font-size:22px;font-weight:800">${place} из ${sch.students.length}</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr>${cols}</tr></thead>
+        <tbody><tr>${vals}</tr></tbody>
+      </table>
+    </div>
+  `;
+}
+
+function showModal(html){
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalBg").classList.remove("hidden");
+}
+function closeModal(){
+  document.getElementById("modalBg").classList.add("hidden");
+}
+
+document.getElementById("btnLogin").addEventListener("click", doLogin);
+document.getElementById("btnMaxLogin").addEventListener("click", openMaxModal);
+document.getElementById("inpPass").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+document.getElementById("inpLogin").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+document.getElementById("btnLogout").addEventListener("click", ()=>{
+  currentUser = null;
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+});
+document.getElementById("schoolSelect").addEventListener("change", e=>{
+  currentSchool = e.target.value;
+  renderApp();
+});
+document.getElementById("modalBg").addEventListener("click", e=>{
+  if(e.target.id==="modalBg") closeModal();
+});
+
+loadCloud();
+setInterval(loadCloud, 4000);
+</script>
+</body>
+</html>
